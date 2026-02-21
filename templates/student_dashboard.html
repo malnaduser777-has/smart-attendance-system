@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+    <h2 class="text-center mb-4">🎓 Student Dashboard</h2>
+    <div class="text-center mb-4">
+    <a href="{% url 'scan_qr' %}" class="btn btn-lg btn-success shadow">
+        📷 Scan QR Code to Mark Attendance
+    </a>
+</div>
+
+
+    {% if request.GET.success %}
+        <div class="alert alert-success text-center">
+            ✅ Attendance marked successfully!
+        </div>
+    {% endif %}
+
+    <div class="row">
+
+        <div class="col-md-6">
+            <div class="card shadow p-4 text-center">
+                <h4>Total Classes Attended</h4>
+                <h2>{{ total_attended }}</h2>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow p-4 text-center">
+                <h4>Attendance Percentage</h4>
+                <h2>{{ percentage }}%</h2>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card shadow mt-4 p-4">
+        <h4 class="mb-3">📅 Attendance History</h4>
+
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Teacher</th>
+                </tr>
+            </thead>
+         <tbody>
+    {% if attendance_records %}
+        {% for record in attendance_records %}
+        <tr>
+            <td>{{ record.date }}</td>
+            <td>{{ record.teacher.username }}</td>
+        </tr>
+        {% endfor %}
+    {% else %}
+        <tr>
+            <td colspan="2">No attendance yet.</td>
+        </tr>
+    {% endif %}
+</tbody>
+
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block content %}
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert-success-custom">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
+
+
+<div class="card-modern p-5 text-center">
+
+    <h2 class="mb-2">🚀 Teacher Dashboard</h2>
+    <p class="mb-4">Welcome, {{ request.user.username }}</p>
+
+    <hr class="mb-4">
+
+    <h4>📌 Attendance Panel</h4>
+
+    <a href="{% url 'generate_qr' %}" class="btn btn-modern mt-3">
+        Generate Attendance QR
+    </a>
+
+</div>
+
+<br>
+
+<div class="card-modern p-4 text-center mt-4">
+    <h5 class="mb-3">📊 Today's Attendance</h5>
+    <h2 id="liveCount">0</h2>
+    <canvas id="attendanceChart"></canvas>
+</div>
+
+<!-- ChartJS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+const attendanceCount = {{ attendance_count|default:0 }};
+
+new Chart(document.getElementById('attendanceChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Present Students'],
+        datasets: [{
+            data: [attendanceCount],
+            backgroundColor: ['#00c6ff'],
+            borderWidth: 0
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+</script>
+
+{% endblock %}
+<script>
+function fetchLiveAttendance() {
+    fetch("{% url 'live_count' %}")
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById("liveCount").innerText = data.count;
+        });
+}
+
+// Fetch every 3 seconds
+setInterval(fetchLiveAttendance, 3000);
+
+// Load immediately
+fetchLiveAttendance();
+</script>
+
